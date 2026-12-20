@@ -96,6 +96,9 @@ class ExperimentHandler(BaseHTTPRequestHandler):
             self._serve_static(DATA_DIR, path[len("/data"):])
             return
 
+        # Legacy cached clients may request speech from the old tone directory.
+        if re.fullmatch(r"/assets/audio/(?:practice_scene|scene_rating|clip_[ABC])_utt_[0-5]\.wav", path):
+            path = path.replace("/assets/audio/", "/assets/speech/")
         self._serve_static(APP_DIR, path)
 
     def do_POST(self):
@@ -152,7 +155,23 @@ class ExperimentHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"error": "unknown endpoint"})
 
 
+def check_speech():
+    files = APP_DIR / "assets" / "speech"
+    manifest = json.loads((DATA_DIR / "manifest.json").read_text(encoding="utf-8-sig"))
+    metadata = json.loads((files / "speech.json").read_text(encoding="utf-8-sig"))
+    names = [f"clip_{c}_utt_{i}" for c in "ABC" for i in range(6)]
+    names += [f"{s}_utt_{i}" for s in ("practice_scene", "scene_rating") for i in range(2)]
+    for name in names:
+        audio = (files / (name + ".wav")).read_bytes()
+        if hashlib.sha256(audio).hexdigest() != metadata[name]["sha256"]:
+            raise ValueError(f"Speech verification failed for {name}. Restore the matching WAV and metadata.")
+    if not manifest.get("fixture") and any(metadata[n].get("voice") in ("en+f3", "en-us+m3", "en+m1") for n in names):
+        raise ValueError("Development speech cannot be used for a main session.")
+    print("Verified 22 speech clips.")
+
+
 def main():
+    check_speech()
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
     server = HTTPServer(("127.0.0.1", port), ExperimentHandler)
     print("=" * 60)

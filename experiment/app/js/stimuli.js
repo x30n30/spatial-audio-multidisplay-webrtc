@@ -16,14 +16,14 @@ const SLOT_COLORS = { L: '#4a90d9', C: '#4aaa6f', R: '#c47a3a' };
 
 // Rating scene utterances (used in every round; not heard during practice)
 const RATING_SCENE = [
-  { slot: 'C', url: '/assets/audio/scene_rating_utt_0.wav', duration: 8.0 },
-  { slot: 'C', url: '/assets/audio/scene_rating_utt_1.wav', duration: 6.0 },
+  { slot: 'C', url: '/assets/speech/scene_rating_utt_0.wav', duration: 8.0 },
+  { slot: 'C', url: '/assets/speech/scene_rating_utt_1.wav', duration: 6.0 },
 ];
 
 // Practice scene utterances — distinct files, different slots, never re-used in rounds
 const PRACTICE_SCENE = [
-  { slot: 'L', url: '/assets/audio/practice_scene_utt_0.wav', duration: 5.0 },
-  { slot: 'C', url: '/assets/audio/practice_scene_utt_1.wav', duration: 4.0 },
+  { slot: 'L', url: '/assets/speech/practice_scene_utt_0.wav', duration: 5.0 },
+  { slot: 'C', url: '/assets/speech/practice_scene_utt_1.wav', duration: 4.0 },
 ];
 
 class StimuliManager {
@@ -117,7 +117,7 @@ class StimuliManager {
       if (this._stopped) break;
       const utt = script.utterances[i];
       this._setActive(utt.speaker);
-      const url = `/assets/audio/clip_${clipLabel}_utt_${i}.wav`;
+      const url = `/assets/speech/clip_${clipLabel}_utt_${i}.wav`;
       const tExpected = (utt.t_end - utt.t_start) * 1000;
       const t0 = performance.now();
       await this._playUtterance(url);
@@ -254,8 +254,8 @@ class StimuliManager {
   }
 
   _playUtterance(url) {
-    if ((typeof app !== 'undefined' && app._manifest?.fixture)) {
-      url = url.replace('/assets/audio/', '/assets/speech/');
+    if (!url.startsWith('/assets/speech/')) {
+      throw new Error('Unrecognised speech path');
     }
     return new Promise(async (resolve, reject) => {
       try {

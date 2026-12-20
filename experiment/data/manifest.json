@@ -43,7 +43,7 @@
     "R": "en+m1"
   },
   "replacement_guide": {
-    "step_1": "Record each clip with three speakers at L/C/R positions; total ~60s per clip.",
+    "step_1": "Use app/assets/speech for all 22 utterances including practice and rating. Replace speech.json hashes, voice labels and durations together. Keep only headphone tones in audio/.",
     "step_2": "Name utterance files: clip_A_utt_0.wav .. clip_A_utt_5.wav (and likewise B, C).",
     "step_3": "Name the rating scene: scene_rating_utt_0.wav .. scene_rating_utt_1.wav",
     "step_4": "Set fixture=false and update voices to voice names from recordings.",
@@ -81,6 +81,7 @@
       "scene_rating_utt_0.wav",
       "scene_rating_utt_1.wav"
     ],
-    "speech_metadata": "app/assets/speech/speech.json"
+    "speech_metadata": "app/assets/speech/speech.json",
+    "speech_directory": "app/assets/speech"
   }
 }

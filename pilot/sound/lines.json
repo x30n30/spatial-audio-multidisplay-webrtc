@@ -1,0 +1,188 @@
+[
+  [
+    {
+      "slot": 1,
+      "text": "Hi, can you hear me clearly? Keep looking straight ahead for a moment. Now turn your head gently to one side while I finish speaking.",
+      "voice": "am_michael",
+      "file": "0-0.wav",
+      "seconds": 7.556958333333333,
+      "sha": "12b4c7135384070607fcd9612f2f35b72b610b7628959112c79f22925b7a279b"
+    }
+  ],
+  [
+    {
+      "slot": 0,
+      "text": "This is a practice round. Is the volume comfortable?",
+      "voice": "af_heart",
+      "file": "1-0.wav",
+      "seconds": 2.8373333333333335,
+      "sha": "a5dab4e00ef323da0af774949503cb7a00ba6b3d5288c63b0a247cab4e641298"
+    },
+    {
+      "slot": 1,
+      "text": "You can take a break whenever you need one.",
+      "voice": "am_michael",
+      "file": "1-1.wav",
+      "seconds": 2.628375,
+      "sha": "d1d4cc2f26e37951f1443f50b63f8a9dd530f4e6f9638ca411ae43863c6d33f8"
+    },
+    {
+      "slot": 2,
+      "text": "When you're ready, we'll begin.",
+      "voice": "bf_emma",
+      "file": "1-2.wav",
+      "seconds": 1.6,
+      "sha": "e9380d84b18d296d2b7e6ceb78a6be42b06087af8fcf00dfd74c4a8f6ac32c36"
+    }
+  ],
+  [
+    {
+      "slot": 0,
+      "text": "Shall we order something for dinner tonight?",
+      "voice": "af_heart",
+      "file": "2-0.wav",
+      "seconds": 1.856,
+      "sha": "5586ebbb3aebfdb862e9b3b3b264093ff3a49a4b6d1889810c6b11efde538600"
+    },
+    {
+      "slot": 1,
+      "text": "How about pizza? I could really go for a pizza.",
+      "voice": "am_michael",
+      "file": "2-1.wav",
+      "seconds": 3.087125,
+      "sha": "0721dde4949518f7e0292209fe6391b6e49be081888eceac44c7d3ecd71de5da"
+    },
+    {
+      "slot": 2,
+      "text": "Could we get one with mushrooms, please?",
+      "voice": "bf_emma",
+      "file": "2-2.wav",
+      "seconds": 1.9413333333333334,
+      "sha": "dc7b8a56f3a514537fcc36afd7a06eee7eb588aee2da38af30dc1c2d7ad1a5fc"
+    },
+    {
+      "slot": 0,
+      "text": "Sure, I'll order two so there's enough for everyone.",
+      "voice": "af_heart",
+      "file": "2-3.wav",
+      "seconds": 2.752,
+      "sha": "3fbf584a3e9484ce5f5afb2b2c659c4e9ea0dbca25b4beefe0f64096b3f4c10a"
+    },
+    {
+      "slot": 1,
+      "text": "I'll bring the drinks on my way over.",
+      "voice": "am_michael",
+      "file": "2-4.wav",
+      "seconds": 2.145208333333333,
+      "sha": "1dea807bed4159957abcea6d142c568025fec3c5bb200701209d0471e2457d76"
+    },
+    {
+      "slot": 2,
+      "text": "Great, see you both at seven.",
+      "voice": "bf_emma",
+      "file": "2-5.wav",
+      "seconds": 1.7066666666666668,
+      "sha": "1133f989df7e5bec209ceda592d4b8c096853d8e08279fe75c03db3dd5fff376"
+    }
+  ],
+  [
+    {
+      "slot": 1,
+      "text": "What are we doing on Saturday?",
+      "voice": "am_michael",
+      "file": "3-0.wav",
+      "seconds": 1.6982916666666668,
+      "sha": "009603db9827f20b40af1dd7c74ac83ffc7745bbd672b2e87ef7ff793f1bfa52"
+    },
+    {
+      "slot": 2,
+      "text": "Let's take a picnic down to the beach.",
+      "voice": "bf_emma",
+      "file": "3-1.wav",
+      "seconds": 1.984,
+      "sha": "c6d006c36222e621a1df37083761bf38c8c2d427f6247c1f47fe11a365c08343"
+    },
+    {
+      "slot": 0,
+      "text": "Isn't it supposed to rain this weekend?",
+      "voice": "af_heart",
+      "file": "3-2.wav",
+      "seconds": 1.9413333333333334,
+      "sha": "35dbad12a3422c03d40d8b4d3d99f25d8d97203c04e19c236cb2d2dfae5e7489"
+    },
+    {
+      "slot": 1,
+      "text": "Only in the morning. It'll clear up by noon.",
+      "voice": "am_michael",
+      "file": "3-3.wav",
+      "seconds": 2.8586666666666667,
+      "sha": "b776bf8ad2c57f3888b916e82ba8849b3203b49e01d5972d2623e127aef1ec9b"
+    },
+    {
+      "slot": 2,
+      "text": "In that case, let's leave after lunch.",
+      "voice": "bf_emma",
+      "file": "3-4.wav",
+      "seconds": 2.048,
+      "sha": "eb20b71908973d1e8aeb19d4f316984465a1965a1b37582c28e2b2013e519a57"
+    },
+    {
+      "slot": 0,
+      "text": "Perfect. I'll bring a flask of coffee.",
+      "voice": "af_heart",
+      "file": "3-5.wav",
+      "seconds": 2.005333333333333,
+      "sha": "dd572091165f9e0f222430da6f749045b2f3db027aabd488f5e22055367a3736"
+    }
+  ],
+  [
+    {
+      "slot": 2,
+      "text": "Has anyone seen my keys? I just had them.",
+      "voice": "bf_emma",
+      "file": "4-0.wav",
+      "seconds": 2.56,
+      "sha": "b5c4714705a903bf656d95d0075b93258d0c32cef9904295f2dbbc99f2966be3"
+    },
+    {
+      "slot": 0,
+      "text": "Have you checked the pockets of your jacket?",
+      "voice": "af_heart",
+      "file": "4-1.wav",
+      "seconds": 2.005333333333333,
+      "sha": "a4f65e192515e362ef0149470bd20748ba7f681013dd39679b82bd41375b3614"
+    },
+    {
+      "slot": 1,
+      "text": "I saw them in the kitchen a few minutes ago.",
+      "voice": "am_michael",
+      "file": "4-2.wav",
+      "seconds": 2.688,
+      "sha": "a879b8c2a3f20e8d1c0ee12e587fa11bd1bb08e17914852e1a4d2b5d44810b49"
+    },
+    {
+      "slot": 2,
+      "text": "Where exactly? I've already looked in there.",
+      "voice": "bf_emma",
+      "file": "4-3.wav",
+      "seconds": 2.112,
+      "sha": "59614e5e1952c8b8d805892a1a3fb2e033518a435094e9a8ffeac58774f0f941"
+    },
+    {
+      "slot": 1,
+      "text": "Right next to the coffee machine, by the window.",
+      "voice": "am_michael",
+      "file": "4-4.wav",
+      "seconds": 2.7384583333333334,
+      "sha": "65fd96808c1c3666b3346de55e72dec717cbde9bb7177faa77841cc971308c18"
+    },
+    {
+      "slot": 0,
+      "text": "There they are! Under the newspaper.",
+      "voice": "af_heart",
+      "file": "4-5.wav",
+      "seconds": 1.8802083333333333,
+      "sha": "93460f1ac06c0a10a373e90743ae6d2b81f1b30de40fc59b7bbb7405a77cea62"
+    }
+  ]
+]

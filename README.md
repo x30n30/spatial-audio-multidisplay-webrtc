@@ -48,3 +48,8 @@ The submission preparation run passed 93 client, 61 experiment and 71 Python che
 ## Versions
 
 This source snapshot derives from [1008b62](https://github.com/x30n30/webrtc-demo/tree/1008b62fce0f31ed739649702ad0760c8a8e805c) with the AAU root WebSocket path. The original development history remains there. The paper's 105 renders use the earlier research snapshot e9c625f5eb10 and its companion archive. Use that archive for exact reproduction.
+
+## Listening experiments in v1.1.0
+
+- **Short rehearsal with neural voices** — double-click Start_Pilot.bat or run `python pilot/start.py`. See [pilot instructions](pilot/README.md) for the camera-free preview, study flow, downloads and static hosting.
+- **Original experiment** — run `experiment/start_experiment.bat` on Windows. The original speech recordings used for the technical measurements remain in experiment/app/assets/speech. Run `python experiment/tests/check_speech.py` to verify both current and cached speech URLs. The original ear-test tones are intentional.
