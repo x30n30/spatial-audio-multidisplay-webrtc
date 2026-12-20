@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software when using the project."
+title: "Spatial Audio and Attention in Multi-Monitor Online Meetings"
+authors:
+  - family-names: Rutkovskis
+    given-names: Ģirts
+version: 1.0.0
+url: "https://es-26-ce-9-930.studentproject.aau.dk/"
