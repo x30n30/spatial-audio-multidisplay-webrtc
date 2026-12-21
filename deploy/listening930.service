@@ -1,0 +1,21 @@
+[Unit]
+Description=AAU 930 Listening Room
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=listen930
+Group=listen930
+WorkingDirectory=/srv/listening930/release
+EnvironmentFile=/etc/listening930.env
+ExecStart=/srv/listening930/venv/bin/python -B -u platform2/app.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
