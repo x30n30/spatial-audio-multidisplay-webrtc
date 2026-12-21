@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AAU | Research desk</title><link rel="stylesheet" href="../style.css">
+<header><b>AAU / RESEARCH DESK</b><a href="../" style="color:white">Participant page ↗</a></header>
+<main style="width:min(96%,1120px)"><p id="step">SPATIAL AUDIO / CE9-AVS 930</p><h1>Listening sessions</h1>
+<form id="login"><label>Researcher key <input id="key" type="password" autocomplete="off" required></label> <button>Unlock</button></form>
+<p id="error" role="alert"></p>
+<section id="desk" hidden>
+<div class="buttons"><button id="refresh">Refresh</button><button id="csv">CSV</button><button id="json">JSON + audit</button><button id="lock" class="alt">Lock</button></div>
+<p id="version"></p><h2>Enrolment</h2><p>Pausing stops new sessions. Active participants can finish. Lab and development invitations expire after 30 minutes.</p>
+<div id="gates"></div><p id="ticket"></p>
+<h2>Current allocation</h2><label>Environment <select id="env"><option>remote</option><option>lab</option><option>development</option></select></label>
+<div id="metrics"></div><div style="overflow:auto"><table></table></div>
+<p>Choose a session to inspect its technical record. Review decisions are logged. Exports include all environments and statuses, including test records.</p>
+<div id="review"></div>
+<h2>Recruitment links</h2><p>Only share production HTTPS links after deployment and approval. Source labels do not grant lab access.</p><div id="qr"></div>
+</section></main>
+<style>table{width:100%;text-align:left;border-collapse:collapse;font-size:15px}th,td{padding:8px;border-bottom:1px solid #dfe7df}td button{padding:5px 10px}#metrics,#review{background:#edf5f2;padding:16px;border-radius:12px}#review:empty{display:none}pre{overflow:auto;max-height:350px}#ticket{user-select:all;overflow-wrap:anywhere}#gates .buttons b{min-width:220px}#qr a{display:block;margin:10px 0}</style>
+<script src="../admin.js"></script></html>

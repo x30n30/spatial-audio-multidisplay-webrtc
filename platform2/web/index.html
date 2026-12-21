@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Listening room | AAU</title><link rel="stylesheet" href="style.css">
+<header><b>AAU &nbsp; / &nbsp; LISTENING ROOM</b><span>CE9-AVS 930 · RESEARCH PREVIEW</span></header>
+<main><progress max="10" value="0"></progress><p id="step"></p><h1></h1>
+<section id="welcome">
+<div id="startOptions"><p>Try the same voice in three ways. Move your head and listen for changes in direction and distance.</p>
+<div class="wave" aria-hidden="true"><i style="height:9%"></i><i style="height:20%"></i><i style="height:35%"></i><i style="height:13%"></i><i style="height:28%"></i><i style="height:47%"></i><i style="height:63%"></i><i style="height:38%"></i><i style="height:27%"></i><i style="height:42%"></i><i style="height:18%"></i><i style="height:7%"></i><i style="height:17%"></i><i style="height:29%"></i><i style="height:44%"></i><i style="height:63%"></i><i style="height:88%"></i><i style="height:100%"></i><i style="height:70%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:18%"></i><i style="height:40%"></i><i style="height:21%"></i><i style="height:12%"></i><i style="height:23%"></i><i style="height:11%"></i><i style="height:45%"></i><i style="height:65%"></i><i style="height:57%"></i><i style="height:38%"></i><i style="height:23%"></i><i style="height:15%"></i><i style="height:34%"></i><i style="height:13%"></i><i style="height:22%"></i><i style="height:10%"></i><i style="height:7%"></i></div>
+<p id="availability">Checking availability…</p>
+<div class="buttons"><button id="try">Try the demo</button><button id="take" hidden>Join the study</button></div>
+<p><small>Use stereo headphones. For research, use a computer with a webcam. If you scanned on a phone, open this page on your computer before starting.</small></p>
+<details><summary>Resume or withdraw</summary><input type="password" id="recover" placeholder="Private recovery key" autocomplete="off"><div class="buttons"><button id="resume">Resume</button><button class="alt" id="withdraw">Withdraw</button></div></details>
+<details><summary>Facilitator invitation</summary><input id="ticket" autocomplete="off" placeholder="One-use invitation"><button id="ticketCheck">Check invitation</button></details>
+</div><form id="consent" hidden><h2>Before taking part</h2><p id="notice"></p>
+<p>The camera estimates head rotation locally. The server stores coded answers, equipment categories, recruitment source, timing and tracking quality. No video or microphone recording is submitted. Keep the private key to resume or withdraw.</p>
+<div id="equipment"></div><label><input id="agree" type="checkbox" required> I have read the study information and agree to take part.</label>
+<div class="buttons"><button>Check equipment</button><a href="./">Cancel</a></div></form><p id="message" role="alert"></p></section>
+<details hidden id="receipt" open><summary></summary><code id="private"></code><p>Save this key privately. Resume within 24 hours of the last save. Use the welcome screen to withdraw.</p></details>
+<section id="setup" hidden><p id="explain"></p>
+<div class="buttons"><button id="ready">Load speech &amp; check camera</button><button id="demo" class="alt">Preview without camera</button></div>
+<video muted autoplay playsinline></video><p id="meter" role="status"></p><div id="checks" hidden>
+<label id="mirror"><input type="checkbox" id="invert"> Invert yaw if a right turn shows a negative angle</label>
+<p>Check each ear. For tracking, face the centre screen, hold still, then start.</p>
+<div class="buttons"><button id="left">Left ear</button><button id="right">Right ear</button><button id="screens" class="alt">Open three displays</button></div>
+<small id="layout">Using three panels in this window. Nominal positions −45°, 0°, +45° at 0.50 m.</small>
+<p><label><input id="ears" type="checkbox"> I heard both tones in the correct ears.</label></p>
+<button id="go" disabled>Calibrate &amp; start</button></div></section>
+<div id="panels" hidden></div><div id="body"></div><p id="error" role="alert"></p>
+<footer><span id="status"></span><button id="stop" class="alt">End rehearsal</button></footer></main>
+<script src="model/face_mesh.js"></script><script src="landmark-to-yaw.js"></script><script src="camera-head-tracker.js"></script><script src="entry.js"></script><script src="study.js"></script></html>
