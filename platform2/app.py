@@ -95,6 +95,20 @@ def make_app(db,admin,assets,notice='',public='http://127.0.0.1:7380/experiment/
     def err(e):return jsonify(error=e.description),e.code
     @app.get(BASE)
     def home():return send_from_directory(HERE/'web','index.html')
+    @app.get(BASE+'tune/')
+    def guest():
+        html=(HERE/'tuning/room.html').read_text(encoding='utf8')
+        return (html.replace('<title>Tuning room', '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Guest tuning room')
+            .replace('RESEARCHER PREVIEW','GUEST · PRESETS SAVED IN THIS BROWSER')
+            .replace('Close room','Listening room')
+            .replace("parent.document.getElementById('studio').close()", "{window.shutdown();location.assign('/experiment/')}")
+            .replace('CHAPTER_URL','tune/chapter.wav').replace('LONG_IR_URL','tune/ir_80ms.wav'))
+    @app.get(BASE+'tune/chapter.wav')
+    def narration():
+        return send_from_directory(HERE/'tuning','chapter.wav')
+    @app.get(BASE+'tune/ir_80ms.wav')
+    def reflection():
+        return send_from_directory(HERE.parent/'experiment/app/assets','ir_80ms.wav')
     @app.get(BASE+'admin/')
     def dashboard():return send_from_directory(HERE/'web','admin.html')
     @app.get(BASE+'<path:path>')
