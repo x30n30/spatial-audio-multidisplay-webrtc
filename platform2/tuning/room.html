@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><base href="/experiment/"><title>Tuning room</title>
+<link rel="stylesheet" href="/experiment/style.css">
+<style>
+main{margin:12px auto;padding:20px;max-width:980px;width:96%}h1{font-size:26px;margin:6px 0}
+audio{width:100%;margin:12px 0}header{padding:10px 3%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+label{display:block;font-size:15px;font-weight:600}input[type=range]{width:100%;margin:9px 0 16px}
+.buttons{gap:7px;margin:9px 0}button{padding:8px 11px;font-size:15px}
+small{display:block;font-size:14px}canvas{display:block;width:100%;background:#102e3a;border-radius:12px;margin:8px 0}
+output{font-variant-numeric:tabular-nums}select{font-size:15px}
+</style>
+<header><b>AAU / TUNING ROOM</b><button id="leave">Close room</button></header><script src="/experiment/theme.js"></script>
+<main><small id="status">RESEARCHER PREVIEW · NO SESSION RECORDED</small>
+<h1>The Last Ferry</h1><small>Continuous narration · 2 min 06 s · Start at a comfortable headphone volume.</small>
+<audio id="story" controls loop preload="auto"></audio>
+<div id="error" role="alert"></div>
+<section id="pair" hidden><h2>Listen at the same position</h2><div class="buttons"><button id="one">Sample 1</button><button id="two">Sample 2</button><select id="vote" aria-label="Preference"><option>No preference</option><option>Prefer 1</option><option>Prefer 2</option></select><button id="reveal">Reveal and return</button></div><small>Private comparison only. The choice is shown once and discarded.</small></section>
+<div id="controls"><div class="grid"><section>
+<label>Rendering</label><div class="buttons" id="modes"><button>A · Centred</button><button>B · HRTF</button><button>C · HRTF + reflections</button></div>
+<label>Voice position</label><div class="buttons" id="places"><button>Left</button><button>Centre</button><button>Right</button></div>
+<label>Radius <output id="cm"></output><input type="range" id="radius" min="30" max="50"></label>
+<small>The study holds gain constant inside 1 m. Radius changes coordinates and may have little audible effect. A stays centred.</small>
+<label>Reflection length <select id="duration"><option>20</option><option>40</option><option>60</option><option>80</option></select> ms</label>
+<label>Wet mix in C <output id="wet"></output><input id="mix" type="range" min="0" max="10" step=".5"></label>
+<small>40 ms uses the study impulse. 20 and 60 ms are tapered excerpts of the 40 and 80 ms files.</small>
+</section><section>
+<label>Head movement</label>
+<div class="buttons"><button id="camera">Start camera</button><button id="zero" disabled>Set centre</button></div>
+<video id="face" muted playsinline hidden></video>
+<label><input id="tracking" type="checkbox" checked> Apply tracked yaw</label>
+<label><input id="mirror" type="checkbox"> Mirrored camera input</label>
+<canvas id="graph" width="720" height="144"></canvas>
+<small id="angles">Raw 0° · Filtered 0°</small><small id="timing">Camera off · fixed head</small>
+<label>Smoothing <output id="ms"></output><input id="smooth" type="range" min="0" max="200" step="5"></label>
+<label>Ignore jitter below <output id="dead"></output><input id="jitter" type="range" min="0" max="3" step=".1"></label>
+<small>Face forward and set centre. A right turn should give positive yaw. Higher smoothing adds lag.</small>
+</section></div>
+<div class="buttons"><button id="reset" class="alt">Study defaults</button><span id="feedback" role="status"></span></div>
+<details open><summary>My listening presets</summary>
+<div class="buttons"><select id="library" aria-label="Saved preset"></select><button id="load">Apply</button><button id="remove" class="alt">Delete</button></div>
+<label>Name <input id="name" maxlength="60" value="My preset"></label>
+<label>My rating <select id="rating"><option value="0">Unrated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Notes <input id="notes" maxlength="500" placeholder="Headphones and observations"></label>
+<div class="buttons"><button id="save">Save as new</button><button id="replace">Replace selected</button><button id="export" class="alt">Export JSON</button><label>Import JSON <input type="file" id="import" accept=".json"></label></div>
+<small>Saved in this browser. Change the name and save as new to duplicate. JSON includes notes. No participant settings change.</small>
+<div class="buttons">Compare selected with <select id="other" aria-label="Second preset"></select><button id="blind">Hide names and compare</button></div>
+</details></div>
+</main>
+<script src="/experiment/profiles.js"></script><script src="/experiment/model/face_mesh.js"></script><script src="/experiment/landmark-to-yaw.js"></script><script src="/experiment/camera-head-tracker.js"></script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const audio=by('story'),ctx=new AudioContext(),src=ctx.createMediaElementSource(audio),pan=ctx.createPanner();
+pan.panningModel='HRTF';pan.refDistance=1;
+src.connect(pan);
+const outs=[];
+function branch(node){const g=ctx.createGain();g.gain.value=0;node.connect(g);g.connect(ctx.destination);outs.push(g)}
+branch(src);branch(pan);
+const defaults={mode:2,place:1,radius:50,duration:40,mix:5,smooth:0,jitter:0,tracking:true,mirror:false};
+let mode=2,place=1,tracker,stream,closed=false,raw=0,base=0,last=0,filtered=0,gap=0,historyPoints=[];
+const fields=['radius','duration','mix','smooth','jitter'];
+const val=id=>Number(by(id).value);
+function orient(yaw){
+ const angle=yaw*Math.PI/180;
+ ctx.listener.forwardX.value=Math.sin(angle);ctx.listener.forwardZ.value=-Math.cos(angle)
+}
+function update(){
+ const a=(place-1)*Math.PI/4,d=val('radius')/100;
+ pan.positionX.value=d*Math.sin(a);pan.positionZ.value=-d*Math.cos(a);
+ const m=val('mix')/100;
+ const levels=[mode===0?1:0,mode===0?0:mode===1?1:1-m,...[20,40,60,80].map(n=>mode===2&&val('duration')===n?m:0)];
+ outs.forEach((g,i)=>g.gain.setTargetAtTime(levels[i],ctx.currentTime,.012));
+ for(const [id,index] of [['places',place],['modes',mode]])[...by(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ for(const [id,f,u] of [['cm','radius',' cm'],['wet','mix','%'],['ms','smooth',' ms'],['dead','jitter','°']])by(id).value=val(f)+u;
+ if(tracker)tracker.mirroredInput=by('mirror').checked;
+ orient(by('tracking').checked?filtered:0)
+}
+function apply(p){
+ mode=p.mode;place=p.place;
+ fields.forEach(id=>by(id).value=p[id]);
+ for(const id of ['tracking','mirror'])by(id).checked=p[id];
+ update()
+}
+for(const id of ['places','modes'])[...by(id).children].forEach((b,i)=>b.onclick=()=>{if(id==='places')place=i;else mode=i;update()});
+for(const id of [...fields,'tracking','mirror'])by(id).oninput=update;
+by('reset').onclick=()=>{apply(defaults);by('feedback').textContent='Study settings restored'};
+function snapshot(){return {mode,place,...Object.fromEntries(fields.map(id=>[id,val(id)])),tracking:by('tracking').checked,mirror:by('mirror').checked}}
+const feedback=s=>by('feedback').textContent=s;
+const safe=fn=>async()=>{try{await fn()}catch(e){feedback(e.message)}};
+function refresh(index=0){
+ const list=Profiles.read();
+ for(const id of ['library','other']){
+  const box=by(id);box.replaceChildren();
+  list.forEach((p,i)=>box.add(new Option(p.name+' · '+(p.rating?p.rating+'/5':'unrated'),i)));
+  box.selectedIndex=Math.min(index+(id==='other'?1:0),list.length-1)
+ }
+}
+function selected(id='library'){
+ const item=Profiles.read()[by(id).selectedIndex];
+ if(!item)throw Error('Save a named preset first.');
+ return item
+}
+function edit(p){apply(p);by('name').value=p.name;by('rating').value=p.rating;by('notes').value=p.notes}
+function draft(){
+ return Profiles.validate({...snapshot(),name:by('name').value.trim(),rating:val('rating'),notes:by('notes').value})
+}
+by('save').onclick=safe(()=>{
+ const p=draft(),list=Profiles.read();Profiles.add([p]);refresh(list.length);feedback('Saved '+p.name)
+});
+by('replace').onclick=safe(()=>{
+ const list=Profiles.read(),i=by('library').selectedIndex,old=selected(),p=draft();
+ if(list.some((x,j)=>j!==i&&x.name===p.name))throw Error('Name already used.');
+ if(confirm('Replace '+old.name+'?')){list[i]=p;Profiles.write(list);refresh(i);feedback('Updated '+p.name)}
+});
+by('remove').onclick=safe(()=>{
+ const list=Profiles.read(),p=selected();
+ if(confirm('Delete '+p.name+'?')){list.splice(by('library').selectedIndex,1);Profiles.write(list);refresh();feedback('Removed '+p.name)}
+});
+by('load').onclick=safe(()=>{const p=selected();edit(p);feedback('Applied '+p.name)});
+by('export').onclick=safe(()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Profiles.read(),null,2)],{type:'application/json'}));a.download='listening-presets.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+});
+by('import').onchange=safe(async()=>{
+ const f=by('import').files[0];by('import').value='';if(!f)return;
+ if(f.size>500000)throw Error('File too large.');
+ Profiles.add(JSON.parse(await f.text()));refresh();feedback('Imported presets')
+});
+try{
+ const legacy=JSON.parse(localStorage.getItem('aau930-tune-v1'));
+ if(legacy&&!Profiles.read().length&&!localStorage.getItem('aau930-migrated')){
+  Profiles.add([{...legacy,name:'Previous preset',notes:'',rating:0}]);localStorage.setItem('aau930-migrated','1')
+ }
+ refresh()
+}catch(e){feedback(e.message)}
+let pair,before;
+by('blind').onclick=safe(()=>{
+ const a=selected(),b=selected('other');
+ if(a.name===b.name)throw Error('Choose two different presets.');
+ if(a.tracking!==b.tracking||a.mirror!==b.mirror)throw Error('Choose matching tracking and camera settings.');
+ before=snapshot();pair=Math.random()<.5?[a,b]:[b,a];
+ by('controls').hidden=true;by('pair').hidden=false;by('one').click()
+});
+for(const [i,id] of ['one','two'].entries())by(id).onclick=()=>{
+ apply({...pair[i],place:before.place});
+ by('one').setAttribute('aria-pressed',String(!i));by('two').setAttribute('aria-pressed',String(!!i))
+};
+by('reveal').onclick=()=>{
+ feedback('1 · '+pair[0].name+' / 2 · '+pair[1].name+' — '+by('vote').value);
+ by('pair').hidden=true;by('controls').hidden=false;by('vote').selectedIndex=0;apply(before)
+};
+apply(defaults);
+audio.onplay=()=>ctx.resume();
+async function prepare(){
+ const irs=await Promise.all(['ir.wav','LONG_IR_URL'].map(async url=>ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())));
+ if(closed)return;
+ for(const n of [20,40,60,80]){
+  const original=irs[n>40?1:0],conv=ctx.createConvolver();
+  const ir=Profiles.impulse(ctx,original,n);
+  conv.buffer=ir;pan.connect(conv);branch(conv)
+ }
+ update();audio.src='CHAPTER_URL'
+}
+prepare().catch(e=>by('error').textContent=e.message);
+function plot(){
+ const canvas=by('graph'),g=canvas.getContext('2d');
+ g.clearRect(0,0,720,144);g.fillStyle='#496372';g.fillRect(0,72,720,1);
+ ['#ffbd82','#86dfcf'].forEach((color,j)=>{
+  g.strokeStyle=color;g.lineWidth=3;g.beginPath();
+  historyPoints.forEach((p,i)=>g.lineTo(720-(historyPoints.length-1-i)*5,72-p[j]*1.45));g.stroke()
+ });
+ by('angles').textContent='Orange · raw '+(raw-base).toFixed(1)+'°   /   Mint · filtered '+filtered.toFixed(1)+'°'
+}
+function sample(az){
+ const now=performance.now();gap=last?now-last:0;last=now;
+ raw=az>180?az-360:az;
+ filtered=Profiles.filter(filtered,raw-base,gap,val('smooth'),val('jitter'));
+ historyPoints.push([raw-base,filtered]);if(historyPoints.length>144)historyPoints.shift();
+ orient(by('tracking').checked?filtered:0);plot()
+}
+const ticker=setInterval(()=>{
+ const fresh=last&&performance.now()-last<650;
+ by('zero').disabled=!fresh;
+ by('timing').textContent=!stream?'Camera off · fixed head':fresh?'Last update interval '+Math.round(gap)+' ms':'Waiting for face · holding last direction';
+},200);
+by('zero').onclick=()=>{if(tracker?.calibrate()){base=raw;filtered=0;historyPoints=[];orient(0);plot()}};
+function stopCamera(){
+ tracker?.stop();tracker=null;stream?.getTracks().forEach(t=>t.stop());stream=null;
+ by('face').srcObject=null;by('face').hidden=true;by('camera').textContent='Start camera';
+ raw=base=last=filtered=0;historyPoints=[];orient(0);plot()
+}
+by('camera').onclick=async function(){
+ if(stream){stopCamera();return}
+ this.disabled=true;by('error').textContent='';
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  if(closed){stopCamera();return}
+  const v=by('face');v.srcObject=stream;v.hidden=false;v.className='live';await v.play();
+  if(closed)return;
+  const t=tracker=new CameraHeadTracker({FaceMeshClass:FaceMesh});
+  t.mirroredInput=by('mirror').checked;t.onHeadAngle=a=>{if(tracker===t)sample(a)};
+  await t.start(v);if(closed){t.stop();return}this.textContent='Stop camera'
+ }catch(e){stopCamera();by('error').textContent=e.message}
+ finally{this.disabled=false}
+};
+window.shutdown=()=>{if(closed)return;closed=true;clearInterval(ticker);audio.pause();stopCamera();ctx.close()};
+window.addEventListener('pagehide',window.shutdown);
+by('leave').onclick=()=>parent.document.getElementById('studio').close();
+plot()
+</script></html>

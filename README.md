@@ -1,6 +1,7 @@
 # Spatial audio for multi-display WebRTC meetings
 
 Aalborg University • CE9-AVS gr. 930 • Ģirts Rutkovskis • December 2026
+**v1.2.0 research candidate** — [Start here](START_HERE.md) for the Listening Room, tuning, preset transfer and engineering tests. The AAU meeting link is a separate deployment.
 
 [Open the AAU meeting](https://es-26-ce-9-930.studentproject.aau.dk/) · [Study protocol](docs/study.md) · [Deployment](docs/deployment.md)
 

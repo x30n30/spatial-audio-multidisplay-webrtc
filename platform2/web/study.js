@@ -14,11 +14,46 @@ const t=()=>Math.round(performance.now()), log=(event,value)=>rec.events.push({t
 function heading(n,label,title){$('progress').value=n;$('#step').textContent=label;$('h1').textContent=title;body.replaceChildren();$('#error').textContent=''}
 heading(0,'EQUIPMENT CHECK','Listen to a short meeting');
 function fail(e){$('#error').textContent=e.message||String(e);console.error(e)}
+// Read the dry voice before spatial processing so cues are identical in A/B/C.
+let meterNode,frame;
+const samples=new Float32Array(1024);
 function cue(slot){
- [...panels.children].forEach((el,i)=>el.classList.toggle('on',i===slot));
- windows.forEach((w,i)=>{if(!w.closed)w.document.querySelector('.panel')?.classList.toggle('on',i===slot)});
+ cancelAnimationFrame(frame);
+ const live=[];
+ [...panels.children].forEach((el,i)=>{
+  const w=windows[i];
+  const popup=w&&!w.closed?w.document.querySelector('.panel'):null;
+  for(const panel of [el,popup]){
+   if(!panel)continue;
+   panel.classList.toggle('on',i===slot);
+   panel.style.removeProperty('--voice');
+   if(i===slot)live.push(panel);
+  }
+ });
+ if(!live.length)return;
+ let level=0;
+ function animate(){
+  meterNode.getFloatTimeDomainData(samples);
+  let energy=0;
+  for(const x of samples)energy+=x*x;
+  const rms=Math.sqrt(energy/samples.length);
+  level=Math.max(level*.82,Math.min(1,Math.sqrt(rms*6)));
+  for(const panel of live)panel.style.setProperty('--voice',level.toFixed(3));
+  frame=requestAnimationFrame(animate);
+ }
+ animate();
 }
-panels.innerHTML=slots.map(n=>'<div class="panel">'+n+'</div>').join('');
+// These visual identities belong to positions, regardless of condition or topic.
+const badges=[
+ ['Cat','#ffbd82','<path d="M12 35V12l13 9h14l13-9v23a20 16 0 0 1-40 0"/><path stroke="#173847" stroke-width="2" d="M20 38L7 36m13 6L8 45m36-7 13-2m-13 6 12 3"/>'],
+ ['Owl','#86dfcf','<path d="M10 15l13 5q9-4 18 0l13-5-2 20a20 18 0 0 1-40 0Z"/><g fill="white"><circle cx="23" cy="32" r="9"/><circle cx="41" cy="32" r="9"/></g>'],
+ ['Bear','#c7b6ff','<circle cx="16" cy="19" r="9"/><circle cx="48" cy="19" r="9"/><ellipse cx="32" cy="34" rx="21" ry="19"/><ellipse fill="white" cx="32" cy="41" rx="10" ry="8"/>']
+];
+function identity(i){
+ const [name,colour,face]=badges[i];
+ return `<span class="identity"><svg aria-hidden="true" viewBox="0 0 64 64" fill="#173847"><circle cx="32" cy="32" r="32" fill="${colour}"/>${face}<g fill="${i===1?'#173847':'white'}"><circle cx="23" cy="32" r="3"/><circle cx="41" cy="32" r="3"/></g><path fill="${i===2?'#173847':colour}" d="M28 38h8l-4 5Z"/></svg>${slots[i]} · ${name}</span>`;
+}
+panels.innerHTML=slots.map((_,i)=>`<div class="panel" style="--accent:${badges[i][1]}">${identity(i)}<span class="talking">Speaking</span></div>`).join('');
 function closeWindows(){windows.forEach(w=>w.close());windows=[]}
 $('#screens').onclick=()=>{
  closeWindows();
@@ -37,6 +72,7 @@ function close(){ended=true;stopSound();clearInterval(timer);tracker?.stop();str
 window.addEventListener('pagehide',close,{once:true});
 $('#stop').onclick=()=>{if(token&&!ended&&!confirm('Keep your key before leaving. Submitted pages remain saved. Leave now?'))return;close();location.replace('./')};
 function graph(){
+ meterNode=ctx.createAnalyser();meterNode.fftSize=samples.length;
  pan=ctx.createPanner();pan.panningModel='HRTF';pan.refDistance=1;
  const con=ctx.createConvolver();con.buffer=ir;
  gains=Array.from({length:3},()=>{const g=ctx.createGain();g.gain.value=0;g.connect(ctx.destination);return g});
@@ -102,18 +138,23 @@ function canStart(){
 }
 function source(u,slot,loop){
  const a=(slot-1)*Math.PI/4;pan.positionX.value=.5*Math.sin(a);pan.positionZ.value=-.5*Math.cos(a);
- const s=ctx.createBufferSource();s.buffer=u.audio;s.loop=loop;s.connect(pan);s.connect(gains[0]);active=s;cue(slot);return s;
+ const s=ctx.createBufferSource();s.buffer=u.audio;s.loop=loop;s.connect(meterNode);s.connect(pan);s.connect(gains[0]);active=s;cue(slot);return s;
 }
+// Added quiet time after the WAV, including the next 60 ms scheduling lead.
+const pauses=[[],[550,600],[650,450,560,480,390],[700,520,430,550,390],[410,580,360,540,700]];
 async function play(scene,mode){
  canStart();playing=true;untracked=false;showPanels(true);await ctx.resume();mix(mode);
  log('play',{scene,mode});const lines=clips[scene];
- for(const u of lines){
+ for(const [lineIndex,u] of lines.entries()){
   if(ended)return;
   const s=source(u,scene===0?target:u.slot,false);
   await new Promise(resolve=>{s.onended=resolve;s.start(ctx.currentTime+.06)});
   if(ended)return;
   active=null;cue(-1);
-  if(u!==lines.at(-1))await new Promise(r=>setTimeout(r,300));
+  if(scene!==0){
+   const wait=lineIndex===lines.length-1?900:pauses[scene][lineIndex]-60;
+   await new Promise(r=>setTimeout(r,wait));
+  }
  }
  playing=false;showPanels(false);
 }
@@ -128,7 +169,7 @@ function form(fields,next){
  const f=document.createElement('form');body.append(f);
  for(const [k,q,opts] of fields){
   const group=document.createElement('fieldset');group.innerHTML='<legend>'+q+'</legend>';
-  opts.forEach((v,i)=>{const l=document.createElement('label');l.className='option';const r=document.createElement('input');r.type='radio';r.name=k;r.value=v;r.required=true;l.append(r,' '+v);group.append(l)});f.append(group);
+  opts.forEach((v,i)=>{const l=document.createElement('label');l.className='option';const r=document.createElement('input');r.type='radio';r.name=k;r.value=v;r.required=true;l.append(r);if(k.startsWith('speaker')&&slots.includes(v))l.insertAdjacentHTML('beforeend',identity(slots.indexOf(v)));else l.append(' '+v);group.append(l)});f.append(group);
  }
  const b=document.createElement('button');b.textContent='Continue';f.append(b);
  f.onsubmit=async e=>{
@@ -176,6 +217,22 @@ function compare(){
  heading(8,'DIRECT COMPARISON','Switch while the voice continues');
  prompt('Try all three samples. Switch at any time or replay the same phrase from the start.');
  const row=document.createElement('div');row.className='buttons';body.append(row);
+ if(kind==='demo'){
+  showPanels(true);
+  row.before(Object.assign(document.createElement('p'),{textContent:'Move the same voice between positions. Sample 1 stays centred in your headphones.'}));
+  const positions=document.createElement('div');positions.className='buttons';row.before(positions);
+  slots.forEach((slot,i)=>{
+   const b=action(slot+' · '+badges[i][0],()=>{
+    target=i;
+    [...positions.children].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)));
+    if(playing){
+     const angle=(target-1)*Math.PI/4;
+     pan.positionX.value=.5*Math.sin(angle);pan.positionZ.value=-.5*Math.cos(angle);cue(target)
+    }
+   },positions);
+   b.setAttribute('aria-pressed',String(i===target))
+  })
+ }
  const labels=['Sample 1','Sample 2','Sample 3'],seen=new Set();let selected=0;
  const choose=i=>{
   canStart();ctx.resume();selected=i;mix(order[i]);log('switch',i);
@@ -184,7 +241,7 @@ function compare(){
  };
  labels.forEach((l,i)=>action(l,()=>choose(i),row));
  const actions=document.createElement('div');actions.className='buttons';body.append(actions);
- action('Replay',()=>{stopSound();choose(selected)},actions);action('Stop',()=>{stopSound();showPanels(false)},actions);
+ action('Replay',()=>{stopSound();choose(selected)},actions);action('Stop',()=>{stopSound();showPanels(kind==='demo')},actions);
  const done=action('Give preference',()=>{
   stopSound();showPanels(false);heading(9,'FINAL CHOICE','Which would you use?');
   const pref=[...labels,'No preference','None acceptable'];

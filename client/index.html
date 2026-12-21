@@ -400,20 +400,25 @@
     </div>
   </div>
 
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;font-size:13px">
+    <label>Listening preset <select id="profiles"></select></label><button id="apply-profile">Apply</button>
+    <label>Import JSON <input type="file" accept=".json" id="profile-import" style="max-width:210px"></label>
+    <span id="profile-message" role="status">Local playback only</span>
+  </div>
   <div class="bottom">
     <div class="distance-ctrl">
       <label>
         <span>Distance</span>
         <span id="distance-val">0.5 m</span>
       </label>
-      <input type="range" id="distance" min="0.3" max="10" value="0.5" step="0.1" />
+      <input type="range" id="distance" min="0.3" max="10" value="0.5" step="0.01" />
     </div>
     <div class="distance-ctrl">
       <label>
         <span>Reverb</span>
         <span id="reverb-val">5%</span>
       </label>
-      <input type="range" id="reverb" min="0" max="1" value="0.05" step="0.01" />
+      <input type="range" id="reverb" min="0" max="1" value="0.05" step="0.005" />
     </div>
     <div class="tile">
       <canvas id="viz-mouse" width="200" height="200"></canvas>
@@ -448,7 +453,7 @@
   </div><!-- /#app -->
 
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
-  <script src="spatial-audio.js?v=near40"></script>
+  <script src="spatial-audio.js?v=120"></script>
   <script src="landmark-to-yaw.js?v=yaw2"></script>
   <script src="camera-head-tracker.js?v=yaw2"></script>
   <script src="head-tracker.js"></script>
@@ -617,8 +622,9 @@
         ? `${signedYaw(az)}° (cal)` : `${signedYaw(az)}°`;
       roomViz.setLocalAzimuth(az);
       if (client) client.sendData({ azimuth: az });
-      spatialAudio.setListenerOrientation(az);
-      for (const audio of peerAudio.values()) audio.setListenerOrientation(az);
+      const localAngle=meetingYaw(az);
+      spatialAudio.setListenerOrientation(localAngle);
+      for (const audio of peerAudio.values()) audio.setListenerOrientation(localAngle);
     };
 
     // Reverb slider
@@ -695,8 +701,8 @@
       client.onAudioTrack = (peerId, track) => {
         const mix = parseFloat(reverbEl.value);
         const audio = new SpatialAudio({ reverbMix: mix });
-        audio.attachTrack(track);
-        audio.setListenerOrientation(cameraAzimuth);
+        audio.attachTrack(track).then(()=>{if(currentProfile) return audio.applyProfile(currentProfile)}).catch(profileError);
+        audio.setListenerOrientation(meetingYaw(cameraAzimuth));
         peerAudio.set(peerId, audio);
         for (const slot of ['left', 'center', 'right']) {
           if (slotAssign[slot] === peerId) {
@@ -822,6 +828,7 @@
     filePlayBtn.addEventListener('click', async () => {
       if (!fileAttached) {
         await spatialAudio.attachElement(fileVideo);
+        if(currentProfile)await spatialAudio.applyProfile(currentProfile);
         spatialAudio.setSourcePosition(demoSourceAzimuth, demoDistance);
         fileAttached = true;
       }
@@ -995,5 +1002,7 @@
     // Show lobby on load
     showLobby();
   </script>
+  <script src="profiles.js"></script>
+  <script src="meeting-profiles.js"></script>
 </body>
 </html>

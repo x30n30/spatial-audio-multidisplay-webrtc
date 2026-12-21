@@ -99,9 +99,17 @@ def make_app(db,admin,assets,notice='',public='http://127.0.0.1:7380/experiment/
     def dashboard():return send_from_directory(HERE/'web','admin.html')
     @app.get(BASE+'<path:path>')
     def static(path):
-        if path in ('style.css','study.js','entry.js','admin.js'):return send_from_directory(HERE/'web',path)
+        if path in ('style.css','study.js','entry.js','admin.js','theme.js','profiles.js'):return send_from_directory(HERE/'web',path)
         if path in ('ir.wav','camera-head-tracker.js','landmark-to-yaw.js') or re.fullmatch(r'(sound|model)/[\w.-]+',path):
             return send_from_directory(files,path)
+        abort(404)
+    @app.get(BASE+'admin/tuning/<name>')
+    def tuning(name):
+        require(secrets.compare_digest(request.headers.get('Authorization','').encode(),('Bearer '+admin).encode()),'Invalid researcher key',403)
+        if name=='ir_80ms.wav':
+            return send_from_directory(HERE.parent/'experiment/app/assets',name)
+        if name in ('room.html','chapter.wav'):
+            return send_from_directory(HERE/'tuning',name)
         abort(404)
     @app.get(BASE+'qr/<src>.png')
     def qr(src):
